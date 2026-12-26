@@ -4,4 +4,5 @@ public sealed record EventSummary(
     Guid Id,
     string Title,
     DateTimeOffset StartsAt,
-    string Venue);
+    string Venue,
+    Guid OrganizerId);

@@ -21,10 +21,13 @@ docker-compose.yml     Local PostgreSQL service
 
 ## Run the project
 
-Start PostgreSQL:
+Start PostgreSQL and apply the initial migration:
 
 ```powershell
-docker compose up -d postgres
+docker compose up -d --wait postgres
+dotnet tool restore
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet ef database update --project src/EventPlatform.Api
 ```
 
 Start the API in a terminal:
@@ -52,10 +55,11 @@ Open the local address printed by Vite (normally `http://localhost:5173`). The p
 1. Project foundation and local development setup.
 2. ASP.NET Core request flow and API fundamentals.
 3. Organizer profiles.
-4. Event creation, ticket tiers, seats, and standing capacity.
-5. Temporary holds, simulated checkout, bookings, and ticket codes.
-6. Expiration, concurrency protection, and live availability updates.
+4. PostgreSQL persistence and event creation.
+5. Ticket tiers, seats, and standing capacity.
+6. Temporary holds, simulated checkout, bookings, and ticket codes.
+7. Expiration and live availability updates.
 
-We’ll keep each phase small enough to review before moving on. The PostgreSQL container is included now so the development environment is ready; database tables and application persistence will be introduced in a later phase.
+We’ll keep each phase small enough to review before moving on. PostgreSQL stores organizers and events. See the [Phase 4 walkthrough](docs/phase-04-postgres-events.md) for the model, migration, and example requests.
 
 See the [organizer profile walkthrough](docs/phase-03-organizer-profiles.md) and src/EventPlatform.Api/Organizers.http for example requests.

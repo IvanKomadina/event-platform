@@ -1,0 +1,16 @@
+@api = http://localhost:5080
+
+### List events
+GET {{api}}/api/events
+Accept: application/json
+
+### Create an event for the sample organizer
+POST {{api}}/api/events
+Content-Type: application/json
+
+{
+  "title": "Autumn Workshop",
+  "venue": "Main Hall",
+  "startsAt": "2027-10-12T18:00:00+02:00",
+  "organizerId": "9f76b572-4767-4899-b9a0-294b19f00201"
+}

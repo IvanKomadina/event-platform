@@ -4,7 +4,7 @@ namespace EventPlatform.Api.Organizers;
 
 public interface IOrganizerDirectory
 {
-    IReadOnlyList<OrganizerProfile> GetAll();
-    OrganizerProfile? FindById(Guid id);
-    OrganizerProfile Create(CreateOrganizerRequest request);
+    Task<IReadOnlyList<OrganizerProfile>> GetAllAsync(CancellationToken cancellationToken);
+    Task<OrganizerProfile?> FindByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<OrganizerProfile> CreateAsync(CreateOrganizerRequest request, CancellationToken cancellationToken);
 }

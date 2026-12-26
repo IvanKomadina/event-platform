@@ -4,6 +4,7 @@ namespace EventPlatform.Api.Catalog;
 
 public interface IEventCatalog
 {
-    IReadOnlyList<EventSummary> GetAll();
-    EventSummary? FindById(Guid id);
+    Task<IReadOnlyList<EventSummary>> GetAllAsync(CancellationToken cancellationToken);
+    Task<EventSummary?> FindByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<EventSummary?> CreateAsync(CreateEventRequest request, CancellationToken cancellationToken);
 }

@@ -9,15 +9,15 @@ namespace EventPlatform.Api.Controllers;
 public sealed class EventsController(IEventCatalog catalog) : ControllerBase
 {
     [HttpGet]
-    public ActionResult<IReadOnlyList<EventSummary>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<EventSummary>>> GetAll(CancellationToken cancellationToken)
     {
-        return Ok(catalog.GetAll());
+        return Ok(await catalog.GetAllAsync(cancellationToken));
     }
 
     [HttpGet("{id:guid}")]
-    public ActionResult<EventSummary> GetById(Guid id)
+    public async Task<ActionResult<EventSummary>> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var item = catalog.FindById(id);
+        var item = await catalog.FindByIdAsync(id, cancellationToken);
 
         if (item is null)
         {
@@ -25,5 +25,17 @@ public sealed class EventsController(IEventCatalog catalog) : ControllerBase
         }
 
         return Ok(item);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<EventSummary>> Create(CreateEventRequest request, CancellationToken cancellationToken)
+    {
+        var item = await catalog.CreateAsync(request, cancellationToken);
+        if (item is null)
+        {
+            return BadRequest(new ProblemDetails { Detail = "The organizer was not found." });
+        }
+
+        return CreatedAtAction(nameof(GetById), new { id = item.Id }, item);
     }
 }
