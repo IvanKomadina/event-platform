@@ -1,0 +1,14 @@
+@api = http://localhost:5080
+
+### Create an organizer profile
+POST {{api}}/api/organizers
+Content-Type: application/json
+
+{
+  "name": "Courtyard Events",
+  "description": "Independent concerts and community events"
+}
+
+### List organizer profiles
+GET {{api}}/api/organizers
+Accept: application/json

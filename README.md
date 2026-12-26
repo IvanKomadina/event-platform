@@ -51,9 +51,11 @@ Open the local address printed by Vite (normally `http://localhost:5173`). The p
 
 1. Project foundation and local development setup.
 2. ASP.NET Core request flow and API fundamentals.
-3. Organizer accounts and authentication.
+3. Organizer profiles.
 4. Event creation, ticket tiers, seats, and standing capacity.
 5. Temporary holds, simulated checkout, bookings, and ticket codes.
 6. Expiration, concurrency protection, and live availability updates.
 
 We’ll keep each phase small enough to review before moving on. The PostgreSQL container is included now so the development environment is ready; database tables and application persistence will be introduced in a later phase.
+
+See the [organizer profile walkthrough](docs/phase-03-organizer-profiles.md) and src/EventPlatform.Api/Organizers.http for example requests.
