@@ -1,4 +1,9 @@
+using EventPlatform.Api.Catalog;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddSingleton<IEventCatalog, SampleEventCatalog>();
 
 builder.Services.AddCors(options =>
 {
@@ -14,10 +19,6 @@ var app = builder.Build();
 
 app.UseCors();
 
-app.MapGet("/api/health", () => Results.Ok(new ApiHealthResponse(
-    Status: "healthy",
-    Service: "event-platform-api")));
+app.MapControllers();
 
 app.Run();
-
-internal sealed record ApiHealthResponse(string Status, string Service);

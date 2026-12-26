@@ -1,0 +1,17 @@
+@api = http://localhost:5080
+
+### API health
+GET {{api}}/api/health
+Accept: application/json
+
+### List sample events
+GET {{api}}/api/events
+Accept: application/json
+
+### Find a sample event
+GET {{api}}/api/events/d8bc47bd-9bc5-49e5-ae2d-2f4cf0c91201
+Accept: application/json
+
+### Unknown event returns 404
+GET {{api}}/api/events/d8bc47bd-9bc5-49e5-ae2d-2f4cf0c91299
+Accept: application/json
