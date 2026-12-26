@@ -1,9 +1,11 @@
 using EventPlatform.Api.Catalog;
+using EventPlatform.Api.Organizers;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddSingleton<IEventCatalog, SampleEventCatalog>();
+builder.Services.AddSingleton<IOrganizerDirectory, InMemoryOrganizerDirectory>();
 
 builder.Services.AddCors(options =>
 {
