@@ -34,6 +34,8 @@ dotnet run --project src/EventPlatform.Api
 ```
 
 The API listens at `http://localhost:5080`. Its first endpoint is `GET /api/health`.
+Phase 2 also adds `GET /api/events` and `GET /api/events/{id}` using sample data.
+See the [request flow walkthrough](docs/phase-02-request-flow.md) for a guided review.
 
 Start the web app in a second terminal:
 
