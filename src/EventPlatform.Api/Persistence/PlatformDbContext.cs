@@ -6,6 +6,8 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
 {
     public DbSet<OrganizerEntity> Organizers => Set<OrganizerEntity>();
     public DbSet<EventEntity> Events => Set<EventEntity>();
+    public DbSet<TicketTierEntity> TicketTiers => Set<TicketTierEntity>();
+    public DbSet<EventSeatEntity> EventSeats => Set<EventSeatEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +28,34 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
             .WithMany()
             .HasForeignKey(x => x.OrganizerId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        var tiers = modelBuilder.Entity<TicketTierEntity>();
+        tiers.ToTable("ticket_tiers", table =>
+        {
+            table.HasCheckConstraint("ck_ticket_tiers_capacity", "\"Capacity\" > 0");
+            table.HasCheckConstraint("ck_ticket_tiers_price", "\"Price\" >= 0");
+        });
+        tiers.HasKey(x => x.Id);
+        tiers.Property(x => x.Id).ValueGeneratedNever();
+        tiers.Property(x => x.Name).HasMaxLength(100).IsRequired();
+        tiers.Property(x => x.Currency).HasMaxLength(3).IsRequired();
+        tiers.Property(x => x.Price).HasPrecision(12, 2);
+        tiers.Property(x => x.InventoryType).HasConversion<string>().HasMaxLength(16);
+        tiers.HasOne(x => x.Event).WithMany(x => x.TicketTiers)
+            .HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Restrict);
+        tiers.HasAlternateKey(x => new { x.EventId, x.Id });
+
+        var seats = modelBuilder.Entity<EventSeatEntity>();
+        seats.ToTable("event_seats");
+        seats.HasKey(x => x.Id);
+        seats.Property(x => x.Id).ValueGeneratedNever();
+        seats.Property(x => x.RowLabel).HasMaxLength(12).IsRequired();
+        seats.HasOne(x => x.TicketTier).WithMany(x => x.Seats)
+            .HasForeignKey(x => new { x.EventId, x.TicketTierId })
+            .HasPrincipalKey(x => new { x.EventId, x.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        seats.HasIndex(x => new { x.EventId, x.RowLabel, x.SeatNumber })
+            .IsUnique().HasDatabaseName("ux_event_seats_position");
 
         var organizerId = Guid.Parse("9f76b572-4767-4899-b9a0-294b19f00201");
         organizers.HasData(new OrganizerEntity

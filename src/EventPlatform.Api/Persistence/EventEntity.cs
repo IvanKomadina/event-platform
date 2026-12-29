@@ -8,4 +8,5 @@ public sealed class EventEntity
     public DateTimeOffset StartsAt { get; set; }
     public Guid OrganizerId { get; set; }
     public OrganizerEntity Organizer { get; set; } = null!;
+    public List<TicketTierEntity> TicketTiers { get; set; } = [];
 }

@@ -68,6 +68,36 @@ namespace EventPlatform.Api.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EventPlatform.Api.Persistence.EventSeatEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RowLabel")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<int>("SeatNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TicketTierId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId", "TicketTierId");
+
+                    b.HasIndex("EventId", "RowLabel", "SeatNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_event_seats_position");
+
+                    b.ToTable("event_seats", (string)null);
+                });
+
             modelBuilder.Entity("EventPlatform.Api.Persistence.OrganizerEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -95,6 +125,46 @@ namespace EventPlatform.Api.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EventPlatform.Api.Persistence.TicketTierEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("InventoryType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ticket_tiers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ticket_tiers_capacity", "\"Capacity\" > 0");
+
+                            t.HasCheckConstraint("ck_ticket_tiers_price", "\"Price\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("EventPlatform.Api.Persistence.EventEntity", b =>
                 {
                     b.HasOne("EventPlatform.Api.Persistence.OrganizerEntity", "Organizer")
@@ -104,6 +174,39 @@ namespace EventPlatform.Api.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Organizer");
+                });
+
+            modelBuilder.Entity("EventPlatform.Api.Persistence.EventSeatEntity", b =>
+                {
+                    b.HasOne("EventPlatform.Api.Persistence.TicketTierEntity", "TicketTier")
+                        .WithMany("Seats")
+                        .HasForeignKey("EventId", "TicketTierId")
+                        .HasPrincipalKey("EventId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TicketTier");
+                });
+
+            modelBuilder.Entity("EventPlatform.Api.Persistence.TicketTierEntity", b =>
+                {
+                    b.HasOne("EventPlatform.Api.Persistence.EventEntity", "Event")
+                        .WithMany("TicketTiers")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+                });
+
+            modelBuilder.Entity("EventPlatform.Api.Persistence.EventEntity", b =>
+                {
+                    b.Navigation("TicketTiers");
+                });
+
+            modelBuilder.Entity("EventPlatform.Api.Persistence.TicketTierEntity", b =>
+                {
+                    b.Navigation("Seats");
                 });
 #pragma warning restore 612, 618
         }
