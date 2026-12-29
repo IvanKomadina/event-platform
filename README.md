@@ -63,3 +63,5 @@ Open the local address printed by Vite (normally `http://localhost:5173`). The p
 We’ll keep each phase small enough to review before moving on. PostgreSQL stores organizers and events. See the [Phase 4 walkthrough](docs/phase-04-postgres-events.md) for the model, migration, and example requests.
 
 See the [organizer profile walkthrough](docs/phase-03-organizer-profiles.md) and src/EventPlatform.Api/Organizers.http for example requests.
+
+See the [Phase 5 walkthrough](docs/phase-05-ticket-inventory.md) and src/EventPlatform.Api/TicketTiers.http for ticket inventory examples.

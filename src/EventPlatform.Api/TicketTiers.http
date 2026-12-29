@@ -1,0 +1,34 @@
+@api = http://localhost:5080
+@event = d8bc47bd-9bc5-49e5-ae2d-2f4cf0c91201
+
+### Create a seated tier with explicit positions
+POST {{api}}/api/events/{{event}}/ticket-tiers
+Content-Type: application/json
+
+{
+  "name": "Balcony",
+  "price": 45.00,
+  "currency": "EUR",
+  "inventoryType": "Seated",
+  "seats": [
+    { "rowLabel": "B", "seatNumber": 1 },
+    { "rowLabel": "B", "seatNumber": 2 },
+    { "rowLabel": "B", "seatNumber": 3 }
+  ]
+}
+
+### Create a standing tier with a capacity
+POST {{api}}/api/events/{{event}}/ticket-tiers
+Content-Type: application/json
+
+{
+  "name": "Floor",
+  "price": 30.00,
+  "currency": "EUR",
+  "inventoryType": "Standing",
+  "standingCapacity": 150
+}
+
+### List tiers and seats
+GET {{api}}/api/events/{{event}}/ticket-tiers
+Accept: application/json
