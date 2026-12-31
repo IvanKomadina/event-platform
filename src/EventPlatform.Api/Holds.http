@@ -1,0 +1,34 @@
+@api = http://localhost:5080
+@event = d8bc47bd-9bc5-49e5-ae2d-2f4cf0c91201
+# Replace these values with IDs returned by the tier and hold endpoints.
+@tier = 00000000-0000-0000-0000-000000000000
+@seat = 00000000-0000-0000-0000-000000000000
+@hold = 00000000-0000-0000-0000-000000000000
+
+### Find tiers and seat IDs
+GET {{api}}/api/events/{{event}}/ticket-tiers
+
+### Hold a seated place
+POST {{api}}/api/events/{{event}}/ticket-tiers/{{tier}}/holds
+Content-Type: application/json
+
+{
+  "seatIds": ["{{seat}}"]
+}
+
+### Hold standing capacity using a standing tier ID
+POST {{api}}/api/events/{{event}}/ticket-tiers/{{tier}}/holds
+Content-Type: application/json
+
+{
+  "quantity": 2
+}
+
+### View current availability
+GET {{api}}/api/events/{{event}}/ticket-tiers/{{tier}}/availability
+
+### Read or release a hold
+GET {{api}}/api/holds/{{hold}}
+
+###
+DELETE {{api}}/api/holds/{{hold}}
