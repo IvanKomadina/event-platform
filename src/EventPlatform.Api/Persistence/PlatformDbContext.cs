@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using EventPlatform.Api.Domain;
 
 namespace EventPlatform.Api.Persistence;
 
@@ -8,6 +9,8 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     public DbSet<EventEntity> Events => Set<EventEntity>();
     public DbSet<TicketTierEntity> TicketTiers => Set<TicketTierEntity>();
     public DbSet<EventSeatEntity> EventSeats => Set<EventSeatEntity>();
+    public DbSet<ReservationHoldEntity> ReservationHolds => Set<ReservationHoldEntity>();
+    public DbSet<HoldSeatEntity> HoldSeats => Set<HoldSeatEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,6 +59,25 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
             .OnDelete(DeleteBehavior.Restrict);
         seats.HasIndex(x => new { x.EventId, x.RowLabel, x.SeatNumber })
             .IsUnique().HasDatabaseName("ux_event_seats_position");
+
+        var holds = modelBuilder.Entity<ReservationHoldEntity>();
+        holds.ToTable("reservation_holds", table =>
+            table.HasCheckConstraint("ck_reservation_holds_quantity", "\"Quantity\" > 0"));
+        holds.HasKey(x => x.Id);
+        holds.Property(x => x.Id).ValueGeneratedNever();
+        holds.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+        holds.HasOne(x => x.TicketTier).WithMany().HasForeignKey(x => x.TicketTierId)
+            .OnDelete(DeleteBehavior.Restrict);
+        holds.HasIndex(x => new { x.TicketTierId, x.Status, x.ExpiresAt });
+        holds.HasIndex(x => new { x.Status, x.ExpiresAt });
+
+        var holdSeats = modelBuilder.Entity<HoldSeatEntity>();
+        holdSeats.ToTable("reservation_hold_seats");
+        holdSeats.HasKey(x => new { x.HoldId, x.SeatId });
+        holdSeats.HasOne(x => x.Hold).WithMany(x => x.Seats).HasForeignKey(x => x.HoldId)
+            .OnDelete(DeleteBehavior.Restrict);
+        holdSeats.HasOne(x => x.Seat).WithMany().HasForeignKey(x => x.SeatId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         var organizerId = Guid.Parse("9f76b572-4767-4899-b9a0-294b19f00201");
         organizers.HasData(new OrganizerEntity

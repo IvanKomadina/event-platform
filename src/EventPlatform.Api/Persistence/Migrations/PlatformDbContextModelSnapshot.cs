@@ -98,6 +98,21 @@ namespace EventPlatform.Api.Persistence.Migrations
                     b.ToTable("event_seats", (string)null);
                 });
 
+            modelBuilder.Entity("EventPlatform.Api.Persistence.HoldSeatEntity", b =>
+                {
+                    b.Property<Guid>("HoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SeatId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("HoldId", "SeatId");
+
+                    b.HasIndex("SeatId");
+
+                    b.ToTable("reservation_hold_seats", (string)null);
+                });
+
             modelBuilder.Entity("EventPlatform.Api.Persistence.OrganizerEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -122,6 +137,40 @@ namespace EventPlatform.Api.Persistence.Migrations
                             Id = new Guid("9f76b572-4767-4899-b9a0-294b19f00201"),
                             Description = "Sample event organizer",
                             Name = "Gather Studio"
+                        });
+                });
+
+            modelBuilder.Entity("EventPlatform.Api.Persistence.ReservationHoldEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("TicketTierId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "ExpiresAt");
+
+                    b.HasIndex("TicketTierId", "Status", "ExpiresAt");
+
+                    b.ToTable("reservation_holds", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reservation_holds_quantity", "\"Quantity\" > 0");
                         });
                 });
 
@@ -188,6 +237,36 @@ namespace EventPlatform.Api.Persistence.Migrations
                     b.Navigation("TicketTier");
                 });
 
+            modelBuilder.Entity("EventPlatform.Api.Persistence.HoldSeatEntity", b =>
+                {
+                    b.HasOne("EventPlatform.Api.Persistence.ReservationHoldEntity", "Hold")
+                        .WithMany("Seats")
+                        .HasForeignKey("HoldId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EventPlatform.Api.Persistence.EventSeatEntity", "Seat")
+                        .WithMany()
+                        .HasForeignKey("SeatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hold");
+
+                    b.Navigation("Seat");
+                });
+
+            modelBuilder.Entity("EventPlatform.Api.Persistence.ReservationHoldEntity", b =>
+                {
+                    b.HasOne("EventPlatform.Api.Persistence.TicketTierEntity", "TicketTier")
+                        .WithMany()
+                        .HasForeignKey("TicketTierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TicketTier");
+                });
+
             modelBuilder.Entity("EventPlatform.Api.Persistence.TicketTierEntity", b =>
                 {
                     b.HasOne("EventPlatform.Api.Persistence.EventEntity", "Event")
@@ -202,6 +281,11 @@ namespace EventPlatform.Api.Persistence.Migrations
             modelBuilder.Entity("EventPlatform.Api.Persistence.EventEntity", b =>
                 {
                     b.Navigation("TicketTiers");
+                });
+
+            modelBuilder.Entity("EventPlatform.Api.Persistence.ReservationHoldEntity", b =>
+                {
+                    b.Navigation("Seats");
                 });
 
             modelBuilder.Entity("EventPlatform.Api.Persistence.TicketTierEntity", b =>

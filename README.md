@@ -57,11 +57,14 @@ Open the local address printed by Vite (normally `http://localhost:5173`). The p
 3. Organizer profiles.
 4. PostgreSQL persistence and event creation.
 5. Ticket tiers, seats, and standing capacity.
-6. Temporary holds, simulated checkout, bookings, and ticket codes.
-7. Expiration and live availability updates.
+6. Temporary holds and expiration cleanup.
+7. Simulated checkout, bookings, and ticket codes.
+8. Live availability updates.
 
 We’ll keep each phase small enough to review before moving on. PostgreSQL stores organizers and events. See the [Phase 4 walkthrough](docs/phase-04-postgres-events.md) for the model, migration, and example requests.
 
 See the [organizer profile walkthrough](docs/phase-03-organizer-profiles.md) and src/EventPlatform.Api/Organizers.http for example requests.
 
 See the [Phase 5 walkthrough](docs/phase-05-ticket-inventory.md) and src/EventPlatform.Api/TicketTiers.http for ticket inventory examples.
+
+Read the [Phase 6 walkthrough](docs/phase-06-temporary-holds.md) and use src/EventPlatform.Api/Holds.http to explore reservations.
